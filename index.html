@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تطبيق الأفعال الشاذة - السادس الإعدادي</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo for Arabic, Plus Jakarta Sans for English -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    .font-en {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Sound wave pulse animation for active speaker button */
+    @keyframes soundPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.5);
+      }
+      50% {
+        transform: scale(1.08);
+        box-shadow: 0 0 0 8px rgba(79, 70, 229, 0);
+      }
+    }
+    .speaking-active {
+      animation: soundPulse 1s infinite ease-in-out;
+      background-color: #4f46e5 !important;
+      color: #ffffff !important;
+      border-color: #4f46e5 !important;
+    }
+
+    /* Visual listening highlight for cells being spoken */
+    .cell-speaking {
+      background-color: #eef2ff !important;
+      box-shadow: inset 0 0 0 2px #6366f1;
+      border-radius: 0.75rem;
+      transition: all 0.2s ease;
+    }
+    .speaking-badge {
+      position: absolute;
+      top: -11px;
+      left: 10px;
+      z-index: 10;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 9999px;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Custom scrollbar for horizontal table on medium screens */
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Mobile card layout for the verbs table (no horizontal scrolling on phones) */
+    @media (max-width: 767px) {
+      .responsive-verbs-table {
+        display: block;
+        width: 100%;
+        min-width: 0 !important;
+      }
+      .responsive-verbs-table thead {
+        display: none;
+      }
+      .responsive-verbs-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        background-color: #f8fafc;
+      }
+      .responsive-verbs-table tbody tr {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 0.5rem 0.6rem;
+        align-items: center;
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 1rem;
+        padding: 0.85rem;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      }
+      .responsive-verbs-table td {
+        display: block;
+        padding: 0 !important;
+        width: auto !important;
+        min-width: 0 !important;
+      }
+      .responsive-verbs-table td.cell-num {
+        grid-column: 1;
+        grid-row: 1;
+        background: #f1f5f9;
+        color: #475569;
+        padding: 0.25rem 0.55rem !important;
+        border-radius: 0.5rem;
+        font-size: 0.75rem;
+      }
+      .responsive-verbs-table td.cell-base {
+        grid-column: 2;
+        grid-row: 1;
+        padding: 0.2rem 0.35rem !important;
+      }
+      .responsive-verbs-table td.cell-help {
+        grid-column: 3;
+        grid-row: 1;
+      }
+      .responsive-verbs-table td.cell-ar {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        background: #f8fafc;
+        border: 1px solid #f1f5f9;
+        border-radius: 0.65rem;
+        padding: 0.4rem 0.75rem !important;
+        font-size: 0.85rem;
+      }
+      .responsive-verbs-table td.cell-past {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        padding: 0.25rem !important;
+      }
+      .responsive-verbs-table td.cell-pp {
+        grid-column: 1 / -1;
+        grid-row: 4;
+        padding: 0.25rem !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 pb-12">
+
+  <!-- Header & Dashboard -->
+  <header class="bg-white border-b border-slate-200 md:sticky md:top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
+        <!-- App Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl shadow-md shadow-indigo-100 shrink-0">
+            ✍️
+          </div>
+          <div>
+            <h1 class="text-base sm:text-xl font-extrabold text-slate-900 leading-tight">
+              الأفعال الشاذة - السادس الإعدادي
+            </h1>
+            <p class="text-[11px] sm:text-xs font-semibold text-slate-500 mt-0.5">
+              استمع للنطق واكتب الماضي والتصريف الثالث مع التصحيح الفوري
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Stats Grid -->
+        <div class="grid grid-cols-4 gap-2 sm:gap-2.5">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-2 sm:px-3 py-1.5 text-center">
+            <div id="statCorrect" class="font-en text-sm sm:text-base font-extrabold text-emerald-700 leading-tight">0</div>
+            <div class="text-[10px] sm:text-[11px] font-bold text-emerald-600">صحيح</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl px-2 sm:px-3 py-1.5 text-center">
+            <div id="statWrong" class="font-en text-sm sm:text-base font-extrabold text-rose-700 leading-tight">0</div>
+            <div class="text-[10px] sm:text-[11px] font-bold text-rose-600">خطأ</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl px-2 sm:px-3 py-1.5 text-center">
+            <div id="statRemaining" class="font-en text-sm sm:text-base font-extrabold text-amber-700 leading-tight">0</div>
+            <div class="text-[10px] sm:text-[11px] font-bold text-amber-600">المتبقي</div>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-2 sm:px-3 py-1.5 text-center">
+            <div id="statVerbsCount" class="font-en text-sm sm:text-base font-extrabold text-indigo-700 leading-tight">97</div>
+            <div class="text-[10px] sm:text-[11px] font-bold text-indigo-600">الأفعال</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="flex items-center gap-3">
+        <span class="text-[11px] sm:text-xs font-bold text-slate-600 shrink-0">نسبة الإنجاز</span>
+        <div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/80">
+          <div id="progressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <span id="statPercent" class="font-en text-xs sm:text-sm font-extrabold text-indigo-700 w-10 text-left shrink-0">0%</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-4 sm:mt-6 space-y-4 sm:space-y-5">
+
+    <!-- Controls Card -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 lg:p-5 shadow-sm space-y-4">
+      <!-- Group Filter Section (All options visible in a clean responsive grid) -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs sm:text-sm font-extrabold text-slate-700 flex items-center gap-1.5">
+            <span>📚</span>
+            <span>اختر مجموعة الأفعال:</span>
+          </h2>
+          <span class="text-[11px] sm:text-xs font-semibold text-slate-500">
+            اضغط على أي مجموعة للتصفية
+          </span>
+        </div>
+        <div id="groupTabs" class="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Search + Audio Controls -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+        <!-- Search Box -->
+        <div class="relative flex-1 lg:max-w-md">
+          <svg class="w-5 h-5 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="ابحث بالفعل الإنكليزي أو المعنى العربي..."
+            class="w-full pr-11 pl-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition"
+          />
+        </div>
+
+        <!-- Audio & Action Controls -->
+        <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
+          <!-- Play All in Group / Stop -->
+          <button id="playAllBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            <span>▶️</span>
+            <span>استماع للمجموعة كاملة</span>
+          </button>
+          <button id="stopAudioBtn" type="button" class="hidden inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            <span>⏹️</span>
+            <span>إيقاف الصوت</span>
+          </button>
+
+          <!-- Accent & Speed wrapper for clean mobile layout -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Accent Selector (UK / US) -->
+            <div class="flex-1 sm:flex-none inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button id="accentUkBtn" type="button" class="flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm text-center">
+                🇬🇧 بريطاني
+              </button>
+              <button id="accentUsBtn" type="button" class="flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 text-center">
+                🇺🇸 أمريكي
+              </button>
+            </div>
+
+            <!-- Speed Selector -->
+            <div class="w-full sm:w-auto inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button data-speed="0.65" type="button" class="speed-btn flex-1 sm:flex-none px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 text-center">
+                بطيء 0.65x
+              </button>
+              <button data-speed="0.85" type="button" class="speed-btn flex-1 sm:flex-none px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm text-center">
+                متوسط 0.85x
+              </button>
+              <button data-speed="1.0" type="button" class="speed-btn flex-1 sm:flex-none px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 text-center">
+                عادي 1.0x
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Second Toolbar Row: Auto-speak, Reveal All, Shuffle, Errors Only, Reset, Shortcut Hint -->
+      <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+        <!-- Auto-speak Toggle -->
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none py-1">
+          <input id="autoSpeakToggle" type="checkbox" class="w-4 h-4 rounded accent-indigo-600 cursor-pointer shrink-0" />
+          <span class="text-xs sm:text-sm font-bold text-slate-700">نطق تلقائي عند النقر على الفعل</span>
+          <span class="hidden md:inline-block text-[11px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-lg">
+            اختصار الإعادة: <kbd class="font-en font-bold">Alt + S</kbd>
+          </span>
+        </label>
+
+        <!-- Utility Buttons (2x2 grid on mobile, inline flex on tablet/desktop) -->
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+          <!-- Reveal / Hide All -->
+          <button id="revealAllBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-bold transition">
+            <span>👁️</span>
+            <span id="revealAllBtnText">إظهار كل الحلول</span>
+          </button>
+
+          <!-- Shuffle Toggle -->
+          <button id="shuffleBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition">
+            <span>🔀</span>
+            <span id="shuffleBtnText">خلط عشوائي</span>
+          </button>
+
+          <!-- Filter Errors Toggle -->
+          <button id="errorsOnlyBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-700 text-xs sm:text-sm font-bold transition">
+            <span>⚠️</span>
+            <span>الأخطاء فقط</span>
+          </button>
+
+          <!-- Reset Button -->
+          <button id="resetBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-bold transition">
+            <span>🗑️</span>
+            <span>تصفير التقدم</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Speech Unavailable Banner -->
+    <div id="speechWarningBanner" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl px-4 py-3 text-sm font-semibold flex items-center gap-2">
+      <span>⚠️</span>
+      <span>متصفحك الحالي لا يدعم ميزة النطق الصوتي (Web Speech API). يُنصح باستخدام Chrome أو Edge أو Safari للاستماع إلى الأفعال.</span>
+    </div>
+
+    <!-- Interactive Verbs Table (STRICTLY LTR; transforms to cards on mobile) -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto table-scroll" dir="ltr">
+        <table class="responsive-verbs-table w-full text-left border-collapse md:min-w-full">
+          <thead>
+            <tr class="bg-slate-100/90 border-b border-slate-200 text-slate-700 text-xs lg:text-sm font-bold">
+              <th class="py-3.5 px-2 lg:px-3 w-10 lg:w-12 text-center font-en">#</th>
+              <th class="py-3.5 px-2 lg:px-3 w-36 lg:w-48">
+                <div class="flex items-center gap-1.5 lg:gap-2">
+                  <span>🔊</span>
+                  <span class="font-en">Base</span>
+                  <span class="text-slate-500 font-normal hidden lg:inline">/ المضارع</span>
+                </div>
+              </th>
+              <th class="py-3.5 px-2 lg:px-3 w-32 lg:w-44 text-right" dir="rtl">المعنى</th>
+              <th class="py-3.5 px-2 lg:px-3 min-w-[165px] lg:min-w-[205px]">
+                <span class="font-en">Past Simple</span>
+                <span class="text-slate-500 font-normal ml-1 hidden xl:inline">/ الماضي</span>
+              </th>
+              <th class="py-3.5 px-2 lg:px-3 min-w-[175px] lg:min-w-[215px]">
+                <span class="font-en">Past Participle</span>
+                <span class="text-slate-500 font-normal ml-1 hidden xl:inline">/ التصريف الثالث</span>
+              </th>
+              <th class="py-3.5 px-2 lg:px-3 w-20 lg:w-24 text-center" dir="rtl">مساعدة</th>
+            </tr>
+          </thead>
+          <tbody id="verbsTableBody" class="md:divide-y md:divide-slate-100 text-sm">
+            <!-- Rows rendered dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden py-14 px-4 text-center">
+        <div class="text-4xl mb-2">🔍</div>
+        <h3 class="text-base font-bold text-slate-800">لا توجد أفعال مطابقة للبحث أو الفلتر الحالي</h3>
+        <p class="text-sm text-slate-500 mt-1">جرّب مسح نص البحث أو إيقاف فلتر «الأخطاء فقط».</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Custom Reset Confirmation Modal (No native confirm()) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200" dir="rtl">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl">🗑️</div>
+        <h2 class="text-lg font-extrabold text-slate-900">مسح الإجابات</h2>
+      </div>
+      <p id="resetModalDesc" class="text-sm text-slate-600 leading-relaxed mb-6">
+        هل تريد مسح الإجابات في المجموعة المعروضة حالياً أم مسح جميع الإجابات في التطبيق؟
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2.5 justify-end">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold transition">
+          إلغاء
+        </button>
+        <button id="resetCurrentBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold transition">
+          مسح المجموعة الحالية
+        </button>
+        <button id="resetAllBtn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition">
+          مسح الكل
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold shadow-lg transition"></div>
+
+  <script>
+    // ملاحظة أمنية: هذا التطبيق لا يستخدم أي مفتاح API أو كلمة سر،
+    // فهو يعتمد على محرك النطق المدمج في المتصفح (Web Speech API).
+    // لا تضع أي مفتاح سري في هذا الملف: كل ما في موقع ثابت يكون مكشوفاً للجميع.
+
+    // =========================================================================
+    // 1. COMPLETE DATASET: ALL 97 IRREGULAR VERBS IN 6 GROUPS
+    // =========================================================================
+    const GROUPS = [
+      { id: 1, name: "لا تتغير في جميع التصاريف" },
+      { id: 2, name: "تنتهي بـ (ought / aught)" },
+      { id: 3, name: "متشابهة وتنتهي بـ (t) أو (d)" },
+      { id: 4, name: "أخرى متشابهة في الماضي والتصريف" },
+      { id: 5, name: "المضارع والتصريف أو (i → a → u)" },
+      { id: 6, name: "تتغير جميع تصاريفها" }
+    ];
+
+    const VERBS = [
+      // Group 1 (8 verbs)
+      { id: 1, group: 1, base: "cut", past: "cut", pp: "cut", ar: "يقطع / يجرح" },
+      { id: 2, group: 1, base: "put", past: "put", pp: "put", ar: "يضع" },
+      { id: 3, group: 1, base: "hurt", past: "hurt", pp: "hurt", ar: "يؤذي / يؤلم" },
+      { id: 4, group: 1, base: "hit", past: "hit", pp: "hit", ar: "يضرب / يصطدم" },
+      { id: 5, group: 1, base: "let", past: "let", pp: "let", ar: "يدع / يسمح" },
+      { id: 6, group: 1, base: "cost", past: "cost", pp: "cost", ar: "يكلّف" },
+      { id: 7, group: 1, base: "set", past: "set", pp: "set", ar: "يضبط / يضع / ينطلق" },
+      { id: 8, group: 1, base: "read", past: "read", pp: "read", ar: "يقرأ (يتغير اللفظ فقط)", ttsBase: "reed", ttsPast: "red", ttsPp: "red" },
+
+      // Group 2 (6 verbs)
+      { id: 9, group: 2, base: "buy", past: "bought", pp: "bought", ar: "يشتري" },
+      { id: 10, group: 2, base: "bring", past: "brought", pp: "brought", ar: "يجلب" },
+      { id: 11, group: 2, base: "think", past: "thought", pp: "thought", ar: "يفكر" },
+      { id: 12, group: 2, base: "fight", past: "fought", pp: "fought", ar: "يقاتل" },
+      { id: 13, group: 2, base: "catch", past: "caught", pp: "caught", ar: "يمسك" },
+      { id: 14, group: 2, base: "teach", past: "taught", pp: "taught", ar: "يدرّس / يعلّم" },
+
+      // Group 3 (36 verbs)
+      { id: 15, group: 3, base: "feel", past: "felt", pp: "felt", ar: "يشعر" },
+      { id: 16, group: 3, base: "keep", past: "kept", pp: "kept", ar: "يحافظ / يحتفظ" },
+      { id: 17, group: 3, base: "sleep", past: "slept", pp: "slept", ar: "ينام" },
+      { id: 18, group: 3, base: "oversleep", past: "overslept", pp: "overslept", ar: "يستغرق في النوم" },
+      { id: 19, group: 3, base: "leave", past: "left", pp: "left", ar: "يغادر" },
+      { id: 20, group: 3, base: "meet", past: "met", pp: "met", ar: "يقابل" },
+      { id: 21, group: 3, base: "mean", past: "meant", pp: "meant", ar: "يعني" },
+      { id: 22, group: 3, base: "deal", past: "dealt", pp: "dealt", ar: "يتعامل" },
+      { id: 23, group: 3, base: "learn", past: "learnt", pp: "learnt", pastAccept: ["learnt", "learned"], ppAccept: ["learnt", "learned"], ar: "يتعلم" },
+      { id: 24, group: 3, base: "burn", past: "burnt", pp: "burnt", pastAccept: ["burnt", "burned"], ppAccept: ["burnt", "burned"], ar: "يحرق" },
+      { id: 25, group: 3, base: "smell", past: "smelt", pp: "smelt", pastAccept: ["smelt", "smelled"], ppAccept: ["smelt", "smelled"], ar: "يشمّ" },
+      { id: 26, group: 3, base: "spell", past: "spelt", pp: "spelt", pastAccept: ["spelt", "spelled"], ppAccept: ["spelt", "spelled"], ar: "يتهجى" },
+      { id: 27, group: 3, base: "spill", past: "spilt", pp: "spilt", pastAccept: ["spilt", "spilled"], ppAccept: ["spilt", "spilled"], ar: "يسكب" },
+      { id: 28, group: 3, base: "lose", past: "lost", pp: "lost", ar: "يخسر / يفقد" },
+      { id: 29, group: 3, base: "light", past: "lit", pp: "lit", pastAccept: ["lit", "lighted"], ppAccept: ["lit", "lighted"], ar: "يضيء" },
+      { id: 30, group: 3, base: "build", past: "built", pp: "built", ar: "يبني" },
+      { id: 31, group: 3, base: "lend", past: "lent", pp: "lent", ar: "يقرض" },
+      { id: 32, group: 3, base: "send", past: "sent", pp: "sent", ar: "يرسل" },
+      { id: 33, group: 3, base: "spend", past: "spent", pp: "spent", ar: "يقضي / ينفق" },
+      { id: 34, group: 3, base: "sit", past: "sat", pp: "sat", ar: "يجلس" },
+      { id: 35, group: 3, base: "get", past: "got", pp: "got", ar: "يحصل" },
+      { id: 36, group: 3, base: "shoot", past: "shot", pp: "shot", ar: "يرمي / يطلق النار" },
+      { id: 37, group: 3, base: "have", past: "had", pp: "had", ar: "يملك / يتناول" },
+      { id: 38, group: 3, base: "make", past: "made", pp: "made", ar: "يصنع / يجعل" },
+      { id: 39, group: 3, base: "pay", past: "paid", pp: "paid", ar: "يدفع" },
+      { id: 40, group: 3, base: "say", past: "said", pp: "said", ar: "يقول" },
+      { id: 41, group: 3, base: "hear", past: "heard", pp: "heard", ar: "يسمع" },
+      { id: 42, group: 3, base: "tell", past: "told", pp: "told", ar: "يخبر" },
+      { id: 43, group: 3, base: "sell", past: "sold", pp: "sold", ar: "يبيع" },
+      { id: 44, group: 3, base: "hold", past: "held", pp: "held", ar: "يمسك" },
+      { id: 45, group: 3, base: "find", past: "found", pp: "found", ar: "يجد" },
+      { id: 46, group: 3, base: "stand", past: "stood", pp: "stood", ar: "يقف" },
+      { id: 47, group: 3, base: "understand", past: "understood", pp: "understood", ar: "يفهم" },
+      { id: 48, group: 3, base: "bleed", past: "bled", pp: "bled", ar: "ينزف" },
+      { id: 49, group: 3, base: "feed", past: "fed", pp: "fed", ar: "يطعم" },
+      { id: 50, group: 3, base: "lead", past: "led", pp: "led", ar: "يقود / يعيش (حياة)", ttsBase: "leed", ttsPast: "led", ttsPp: "led" },
+
+      // Group 4 (7 verbs)
+      { id: 51, group: 4, base: "hang", past: "hung", pp: "hung", ar: "يعلّق" },
+      { id: 52, group: 4, base: "dig", past: "dug", pp: "dug", ar: "يحفر" },
+      { id: 53, group: 4, base: "stick", past: "stuck", pp: "stuck", ar: "يلصق / يعلق" },
+      { id: 54, group: 4, base: "sting", past: "stung", pp: "stung", ar: "يلسع" },
+      { id: 55, group: 4, base: "strike", past: "struck", pp: "struck", ar: "يضرب / يقع (كارثة)" },
+      { id: 56, group: 4, base: "win", past: "won", pp: "won", ar: "يفوز" },
+      { id: 57, group: 4, base: "shine", past: "shone", pp: "shone", ar: "يشرق / يلمع" },
+
+      // Group 5 (8 verbs)
+      { id: 58, group: 5, base: "come", past: "came", pp: "come", ar: "يأتي" },
+      { id: 59, group: 5, base: "become", past: "became", pp: "become", ar: "يصبح" },
+      { id: 60, group: 5, base: "run", past: "ran", pp: "run", ar: "يركض" },
+      { id: 61, group: 5, base: "ring", past: "rang", pp: "rung", ar: "يرنّ" },
+      { id: 62, group: 5, base: "swim", past: "swam", pp: "swum", ar: "يسبح" },
+      { id: 63, group: 5, base: "sink", past: "sank", pp: "sunk", ar: "يغرق" },
+      { id: 64, group: 5, base: "drink", past: "drank", pp: "drunk", ar: "يشرب" },
+      { id: 65, group: 5, base: "sing", past: "sang", pp: "sung", ar: "يغني" },
+
+      // Group 6 (32 verbs)
+      { id: 66, group: 6, base: "blow", past: "blew", pp: "blown", ar: "يعصف / ينفخ" },
+      { id: 67, group: 6, base: "grow", past: "grew", pp: "grown", ar: "ينمو" },
+      { id: 68, group: 6, base: "know", past: "knew", pp: "known", ar: "يعلم / يعرف" },
+      { id: 69, group: 6, base: "throw", past: "threw", pp: "thrown", ar: "يرمي" },
+      { id: 70, group: 6, base: "draw", past: "drew", pp: "drawn", ar: "يرسم" },
+      { id: 71, group: 6, base: "withdraw", past: "withdrew", pp: "withdrawn", ar: "يسحب (مالاً)" },
+      { id: 72, group: 6, base: "fly", past: "flew", pp: "flown", ar: "يطير" },
+      { id: 73, group: 6, base: "drive", past: "drove", pp: "driven", ar: "يقود (سيارة)" },
+      { id: 74, group: 6, base: "ride", past: "rode", pp: "ridden", ar: "يركب / يقود (دراجة)" },
+      { id: 75, group: 6, base: "write", past: "wrote", pp: "written", ar: "يكتب" },
+      { id: 76, group: 6, base: "rise", past: "rose", pp: "risen", ar: "ينهض / يرتفع" },
+      { id: 77, group: 6, base: "hide", past: "hid", pp: "hidden", ar: "يختبئ / يخفي" },
+      { id: 78, group: 6, base: "break", past: "broke", pp: "broken", ar: "يكسر" },
+      { id: 79, group: 6, base: "choose", past: "chose", pp: "chosen", ar: "يختار" },
+      { id: 80, group: 6, base: "freeze", past: "froze", pp: "frozen", ar: "يجمّد" },
+      { id: 81, group: 6, base: "speak", past: "spoke", pp: "spoken", ar: "يتحدث" },
+      { id: 82, group: 6, base: "steal", past: "stole", pp: "stolen", ar: "يسرق" },
+      { id: 83, group: 6, base: "wake", past: "woke", pp: "woken", ar: "يستيقظ" },
+      { id: 84, group: 6, base: "forget", past: "forgot", pp: "forgotten", ar: "ينسى" },
+      { id: 85, group: 6, base: "wear", past: "wore", pp: "worn", ar: "يرتدي" },
+      { id: 86, group: 6, base: "bear", past: "bore", pp: "born / borne", ppAccept: ["born", "borne", "born/borne", "born / borne"], ar: "يلد / يتحمل", ttsPp: "born" },
+      { id: 87, group: 6, base: "be", past: "was / were", pp: "been", pastAccept: ["was/were", "was / were", "was", "were", "was, were", "was or were"], ar: "يكون", ttsPast: "was, or were" },
+      { id: 88, group: 6, base: "do", past: "did", pp: "done", ar: "يفعل" },
+      { id: 89, group: 6, base: "eat", past: "ate", pp: "eaten", ar: "يأكل" },
+      { id: 90, group: 6, base: "go", past: "went", pp: "gone", ar: "يذهب" },
+      { id: 91, group: 6, base: "see", past: "saw", pp: "seen", ar: "يرى" },
+      { id: 92, group: 6, base: "give", past: "gave", pp: "given", ar: "يعطي" },
+      { id: 93, group: 6, base: "take", past: "took", pp: "taken", ar: "يأخذ" },
+      { id: 94, group: 6, base: "fall", past: "fell", pp: "fallen", ar: "يسقط" },
+      { id: 95, group: 6, base: "lie", past: "lay", pp: "lain", ar: "يستلقي" },
+      { id: 96, group: 6, base: "beat", past: "beat", pp: "beaten", ar: "يهزم / ينبض" },
+      { id: 97, group: 6, base: "show", past: "showed", pp: "shown", ar: "يعرض / يُري" }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = "iraq6_irregular_verbs_v1";
+
+    let state = {
+      selectedGroup: "all", // "all" or 1..6
+      searchQuery: "",
+      isShuffled: false,
+      shuffledOrder: [],
+      errorsOnly: false,
+      speechRate: 0.85,
+      accent: "en-GB", // "en-GB" or "en-US"
+      autoSpeakOnFocus: false,
+      allRevealed: false,
+      isPlayingGroup: false,
+      revealedIds: new Set(),
+      autoSpokenIds: new Set(),
+      // answers: { [verbId]: { past: "", pp: "", pastBlurred: false, ppBlurred: false } }
+      answers: {}
+    };
+
+    /** Load saved progress from browser localStorage */
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state.answers = parsed;
+          }
+        }
+      } catch (e) {
+        console.warn("Could not load progress:", e);
+      }
+    }
+
+    /** Save current answers to browser localStorage */
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.answers));
+      } catch (e) {
+        console.warn("Could not save progress:", e);
+      }
+    }
+
+    // =========================================================================
+    // 3. ANSWER VALIDATION HELPERS
+    // =========================================================================
+    /** Return array of accepted normalized answers for a verb field */
+    function getAcceptedList(verb, field) {
+      if (field === "past") {
+        return (verb.pastAccept || [verb.past]).map(s => s.trim().toLowerCase());
+      }
+      return (verb.ppAccept || [verb.pp]).map(s => s.trim().toLowerCase());
+    }
+
+    /** Evaluate user input: "empty" | "typing" | "correct" | "wrong" */
+    function evaluateInput(verb, field, value, isFinal = false) {
+      const clean = (value || "").trim().toLowerCase();
+      if (!clean) return "empty";
+
+      const accepted = getAcceptedList(verb, field);
+      if (accepted.includes(clean)) return "correct";
+
+      if (isFinal) return "wrong";
+
+      // Instant typo detection: if typed text is not a prefix of any accepted answer -> wrong
+      const matchesPrefix = accepted.some(ans => ans.startsWith(clean));
+      return matchesPrefix ? "typing" : "wrong";
+    }
+
+    /** Retrieve or initialize answer object for a verb ID */
+    function getVerbAnswer(verbId) {
+      if (!state.answers[verbId]) {
+        state.answers[verbId] = { past: "", pp: "", pastBlurred: false, ppBlurred: false };
+      }
+      return state.answers[verbId];
+    }
+
+    // =========================================================================
+    // 4. SPEECH SYNTHESIS (WEB SPEECH API) WITH VISUAL INDICATORS & QUEUE
+    // =========================================================================
+    let speechSessionId = 0;
+    let speechTimer = null;
+    let speechFallbackTimer = null;
+    let activeSpeakerBtn = null;
+    let activeHighlightEl = null;
+    let availableVoices = [];
+
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+    }
+
+    function getPreferredVoice() {
+      if (!availableVoices.length) loadVoices();
+      const targetLang = state.accent; // "en-GB" or "en-US"
+      return (
+        availableVoices.find(v => v.lang === targetLang && /google|daniel|serena|martha|samantha|natural/i.test(v.name)) ||
+        availableVoices.find(v => v.lang === targetLang) ||
+        availableVoices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) ||
+        null
+      );
+    }
+
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    } else {
+      const warnEl = document.getElementById("speechWarningBanner");
+      if (warnEl) warnEl.classList.remove("hidden");
+    }
+
+    function clearCellHighlight() {
+      if (activeHighlightEl) {
+        activeHighlightEl.classList.remove("cell-speaking");
+        const badge = activeHighlightEl.querySelector(".speaking-badge");
+        if (badge) badge.remove();
+        activeHighlightEl = null;
+      }
+    }
+
+    function setCellHighlight(cellEl, badgeText) {
+      clearCellHighlight();
+      if (!cellEl) return;
+      cellEl.classList.add("cell-speaking");
+      if (badgeText) {
+        const badge = document.createElement("span");
+        badge.className = "speaking-badge";
+        badge.setAttribute("dir", "rtl");
+        badge.textContent = badgeText;
+        cellEl.appendChild(badge);
+      }
+      activeHighlightEl = cellEl;
+    }
+
+    function updatePlayAllUI(playing) {
+      state.isPlayingGroup = playing;
+      const playAllBtn = document.getElementById("playAllBtn");
+      const stopAudioBtn = document.getElementById("stopAudioBtn");
+      if (!playAllBtn || !stopAudioBtn) return;
+      if (playing) {
+        playAllBtn.classList.add("hidden");
+        stopAudioBtn.classList.remove("hidden");
+      } else {
+        playAllBtn.classList.remove("hidden");
+        stopAudioBtn.classList.add("hidden");
+      }
+    }
+
+    function stopSpeech() {
+      speechSessionId++;
+      if (speechTimer) {
+        clearTimeout(speechTimer);
+        speechTimer = null;
+      }
+      if (speechFallbackTimer) {
+        clearTimeout(speechFallbackTimer);
+        speechFallbackTimer = null;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (activeSpeakerBtn) {
+        activeSpeakerBtn.classList.remove("speaking-active");
+        activeSpeakerBtn = null;
+      }
+      clearCellHighlight();
+      updatePlayAllUI(false);
+    }
+
+    /** Speak a single utterance with a safety fallback timeout */
+    function speakSingleText(text, currentSession, onDone) {
+      if (currentSession !== speechSessionId) return;
+      try {
+        const voice = getPreferredVoice();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = voice ? voice.lang : state.accent;
+        if (voice) utter.voice = voice;
+        utter.rate = state.speechRate;
+        utter.pitch = 1;
+
+        let finished = false;
+        const finishOnce = () => {
+          if (finished || currentSession !== speechSessionId) return;
+          finished = true;
+          if (speechFallbackTimer) {
+            clearTimeout(speechFallbackTimer);
+            speechFallbackTimer = null;
+          }
+          onDone();
+        };
+
+        utter.onend = finishOnce;
+        utter.onerror = finishOnce;
+
+        // Safety fallback in case browser speech engine stalls onend
+        speechFallbackTimer = setTimeout(finishOnce, 3500);
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn("Speech error:", e);
+        onDone();
+      }
+    }
+
+    /** Speak ONLY one form (Past or P.P.) without revealing the answer */
+    function speakSingleForm(verb, field, btnEl) {
+      if (!("speechSynthesis" in window)) {
+        showToast("عذراً، متصفحك لا يدعم النطق الصوتي.");
+        return;
+      }
+      stopSpeech();
+      const currentSession = speechSessionId;
+      activeSpeakerBtn = btnEl;
+      btnEl.classList.add("speaking-active");
+
+      const row = document.querySelector(`tr[data-row-id="${verb.id}"]`);
+      const cell = row ? row.querySelector(`td[data-cell="${field}"]`) : null;
+      const badgeLabel = field === "past" ? "🔊 الماضي" : "🔊 التصريف الثالث";
+      const text = field === "past" ? (verb.ttsPast || verb.past) : (verb.ttsPp || verb.pp);
+
+      setCellHighlight(cell, badgeLabel);
+
+      speakSingleText(text, currentSession, () => {
+        if (currentSession !== speechSessionId) return;
+        if (activeSpeakerBtn === btnEl) {
+          btnEl.classList.remove("speaking-active");
+          activeSpeakerBtn = null;
+        }
+        clearCellHighlight();
+      });
+    }
+
+    /** Speak ALL THREE forms sequentially (Base -> Past -> P.P.) with cell highlights */
+    function speakVerb(verb, btnEl, onCompleteCallback = null) {
+      if (!("speechSynthesis" in window)) {
+        showToast("عذراً، متصفحك لا يدعم النطق الصوتي.");
+        return;
+      }
+
+      if (!onCompleteCallback) {
+        stopSpeech();
+      }
+      const currentSession = speechSessionId;
+      if (activeSpeakerBtn && activeSpeakerBtn !== btnEl) {
+        activeSpeakerBtn.classList.remove("speaking-active");
+      }
+      activeSpeakerBtn = btnEl;
+      if (btnEl) btnEl.classList.add("speaking-active");
+
+      const row = document.querySelector(`tr[data-row-id="${verb.id}"]`);
+      const steps = [
+        { text: verb.ttsBase || verb.base, cell: row ? row.querySelector('td[data-cell="base"]') : null, badge: "🔊 المضارع" },
+        { text: verb.ttsPast || verb.past, cell: row ? row.querySelector('td[data-cell="past"]') : null, badge: "🔊 الماضي" },
+        { text: verb.ttsPp || verb.pp, cell: row ? row.querySelector('td[data-cell="pp"]') : null, badge: "🔊 التصريف الثالث" }
+      ];
+
+      let index = 0;
+
+      function runStep() {
+        if (currentSession !== speechSessionId) return;
+        if (index >= steps.length) {
+          if (btnEl && activeSpeakerBtn === btnEl) {
+            btnEl.classList.remove("speaking-active");
+            activeSpeakerBtn = null;
+          }
+          clearCellHighlight();
+          if (onCompleteCallback) onCompleteCallback();
+          return;
+        }
+
+        const step = steps[index];
+        setCellHighlight(step.cell, step.badge);
+
+        speakSingleText(step.text, currentSession, () => {
+          if (currentSession !== speechSessionId) return;
+          index++;
+          if (index < steps.length) {
+            speechTimer = setTimeout(runStep, 450);
+          } else {
+            runStep();
+          }
+        });
+      }
+
+      runStep();
+    }
+
+    /** Play all visible verbs in the current group sequentially */
+    function playAllVisibleVerbs() {
+      if (!("speechSynthesis" in window)) {
+        showToast("عذراً، متصفحك لا يدعم النطق الصوتي.");
+        return;
+      }
+      const visible = getVisibleVerbs();
+      if (!visible.length) return;
+
+      stopSpeech();
+      updatePlayAllUI(true);
+      const currentSession = speechSessionId;
+      let idx = 0;
+
+      function playNextVerb() {
+        if (currentSession !== speechSessionId) return;
+        if (idx >= visible.length) {
+          stopSpeech();
+          showToast("انتهى تشغيل جميع أفعال المجموعة");
+          return;
+        }
+        const verb = visible[idx];
+        const row = document.querySelector(`tr[data-row-id="${verb.id}"]`);
+        const btn = row ? row.querySelector(".speaker-btn") : null;
+        if (row) {
+          row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        speakVerb(verb, btn, () => {
+          if (currentSession !== speechSessionId) return;
+          idx++;
+          speechTimer = setTimeout(playNextVerb, 750);
+        });
+      }
+
+      playNextVerb();
+    }
+
+    // =========================================================================
+    // 5. FILTERING & ORDERING
+    // =========================================================================
+    function getVisibleVerbs() {
+      let list = VERBS.slice();
+
+      // Group filter
+      if (state.selectedGroup !== "all") {
+        list = list.filter(v => v.group === state.selectedGroup);
+      }
+
+      // Search filter
+      const q = state.searchQuery.trim().toLowerCase();
+      if (q) {
+        list = list.filter(v =>
+          v.base.toLowerCase().includes(q) ||
+          v.ar.includes(q)
+        );
+      }
+
+      // Errors / Unsolved filter
+      if (state.errorsOnly) {
+        list = list.filter(v => {
+          const ans = getVerbAnswer(v.id);
+          const sPast = evaluateInput(v, "past", ans.past, ans.pastBlurred);
+          const sPp = evaluateInput(v, "pp", ans.pp, ans.ppBlurred);
+          return sPast !== "correct" || sPp !== "correct";
+        });
+      }
+
+      // Shuffle order
+      if (state.isShuffled) {
+        const orderMap = new Map(state.shuffledOrder.map((id, idx) => [id, idx]));
+        list.sort((a, b) => (orderMap.get(a.id) ?? 999) - (orderMap.get(b.id) ?? 999));
+      }
+
+      return list;
+    }
+
+    function generateShuffleOrder() {
+      const ids = VERBS.map(v => v.id);
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      state.shuffledOrder = ids;
+    }
+
+    // =========================================================================
+    // 6. UI RENDERING
+    // =========================================================================
+    const groupTabsEl = document.getElementById("groupTabs");
+    const tableBodyEl = document.getElementById("verbsTableBody");
+    const emptyStateEl = document.getElementById("emptyState");
+
+    function formatVerbCount(n) {
+      if (n >= 3 && n <= 10) return `${n} أفعال`;
+      return `${n} فعلاً`;
+    }
+
+    function renderGroupTabs() {
+      const counts = {};
+      VERBS.forEach(v => {
+        counts[v.group] = (counts[v.group] || 0) + 1;
+      });
+
+      const allBtnActive = state.selectedGroup === "all";
+      let html = `
+        <button
+          type="button"
+          data-group="all"
+          class="group-tab col-span-2 md:col-span-3 w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition border cursor-pointer ${
+            allBtnActive
+              ? "bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-100"
+              : "bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50/60 hover:border-indigo-200"
+          }"
+        >
+          <span class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs ${
+              allBtnActive ? "bg-white/20 text-white" : "bg-indigo-100 text-indigo-700"
+            }">★</span>
+            <span>عرض جميع الأفعال (الكل)</span>
+          </span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-bold ${
+            allBtnActive ? "bg-white/20 text-white" : "bg-white text-slate-600 border border-slate-200"
+          }">${formatVerbCount(VERBS.length)}</span>
+        </button>
+      `;
+
+      GROUPS.forEach(g => {
+        const active = state.selectedGroup === g.id;
+        const count = counts[g.id] || 0;
+        html += `
+          <button
+            type="button"
+            data-group="${g.id}"
+            class="group-tab w-full flex flex-col justify-between items-stretch gap-1.5 p-2.5 sm:p-3 rounded-xl text-right transition border cursor-pointer ${
+              active
+                ? "bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-100"
+                : "bg-slate-50/90 text-slate-700 border-slate-200 hover:bg-indigo-50/60 hover:border-indigo-200"
+            }"
+          >
+            <div class="flex items-center justify-between gap-1.5 w-full">
+              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-md ${
+                active ? "bg-white/20 text-white" : "bg-indigo-100 text-indigo-700"
+              }">
+                <span>المجموعة</span>
+                <span class="font-en">${g.id}</span>
+              </span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                active ? "bg-white/20 text-white" : "bg-white text-slate-600 border border-slate-200"
+              }">${formatVerbCount(count)}</span>
+            </div>
+            <span class="text-xs sm:text-[13px] font-bold leading-snug ${
+              active ? "text-white" : "text-slate-800"
+            }">${g.name}</span>
+          </button>
+        `;
+      });
+
+      groupTabsEl.innerHTML = html;
+
+      groupTabsEl.querySelectorAll(".group-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-group");
+          state.selectedGroup = val === "all" ? "all" : Number(val);
+          stopSpeech();
+          renderGroupTabs();
+          renderTable();
+        });
+      });
+    }
+
+    function applyInputVisuals(inputEl, iconEl, status) {
+      inputEl.classList.remove(
+        "border-slate-200", "bg-slate-50", "text-slate-800",
+        "border-emerald-500", "bg-emerald-50", "text-emerald-800",
+        "border-rose-500", "bg-rose-50", "text-rose-800"
+      );
+
+      if (status === "correct") {
+        inputEl.style.backgroundColor = "#dcfce7";
+        inputEl.style.color = "#15803d";
+        inputEl.classList.add("border-emerald-500");
+        iconEl.textContent = "✓";
+        iconEl.className = "absolute right-2.5 top-1/2 -translate-y-1/2 text-sm font-extrabold text-emerald-600 pointer-events-none";
+      } else if (status === "wrong") {
+        inputEl.style.backgroundColor = "#fee2e2";
+        inputEl.style.color = "#b91c1c";
+        inputEl.classList.add("border-rose-500");
+        iconEl.textContent = "✗";
+        iconEl.className = "absolute right-2.5 top-1/2 -translate-y-1/2 text-sm font-extrabold text-rose-600 pointer-events-none";
+      } else {
+        inputEl.style.backgroundColor = "";
+        inputEl.style.color = "";
+        inputEl.classList.add("border-slate-200", "bg-slate-50", "text-slate-800");
+        iconEl.textContent = "";
+        iconEl.className = "hidden";
+      }
+    }
+
+    function updateStats() {
+      const visible = getVisibleVerbs();
+      const totalFields = visible.length * 2;
+      let correct = 0;
+      let wrong = 0;
+
+      visible.forEach(v => {
+        const ans = getVerbAnswer(v.id);
+        const sPast = evaluateInput(v, "past", ans.past, ans.pastBlurred);
+        const sPp = evaluateInput(v, "pp", ans.pp, ans.ppBlurred);
+
+        if (sPast === "correct") correct++;
+        else if (sPast === "wrong") wrong++;
+
+        if (sPp === "correct") correct++;
+        else if (sPp === "wrong") wrong++;
+      });
+
+      const remaining = totalFields - correct;
+      const pct = totalFields > 0 ? Math.round((correct / totalFields) * 100) : 0;
+
+      const statCorrectEl = document.getElementById("statCorrect");
+      const statWrongEl = document.getElementById("statWrong");
+      const statRemainingEl = document.getElementById("statRemaining");
+      const statVerbsCountEl = document.getElementById("statVerbsCount");
+      const statPercentEl = document.getElementById("statPercent");
+      const progressBarEl = document.getElementById("progressBar");
+
+      if (statCorrectEl) statCorrectEl.textContent = correct;
+      if (statWrongEl) statWrongEl.textContent = wrong;
+      if (statRemainingEl) statRemainingEl.textContent = remaining;
+      if (statVerbsCountEl) statVerbsCountEl.textContent = visible.length;
+      if (statPercentEl) statPercentEl.textContent = pct + "%";
+      if (progressBarEl) progressBarEl.style.width = pct + "%";
+    }
+
+    function renderTable() {
+      const visible = getVisibleVerbs();
+      tableBodyEl.innerHTML = "";
+
+      if (visible.length === 0) {
+        emptyStateEl.classList.remove("hidden");
+        updateStats();
+        return;
+      }
+
+      emptyStateEl.classList.add("hidden");
+      const fragment = document.createDocumentFragment();
+
+      visible.forEach((verb, idx) => {
+        const ans = getVerbAnswer(verb.id);
+        const isRevealed = state.revealedIds.has(verb.id);
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50/80 transition-colors";
+        tr.setAttribute("data-row-id", verb.id);
+
+        // 1. Numbering
+        const tdNum = document.createElement("td");
+        tdNum.className = "cell-num py-3 px-2 lg:px-3 text-center font-en font-semibold text-slate-400 text-xs sm:text-sm";
+        tdNum.textContent = idx + 1;
+        tr.appendChild(tdNum);
+
+        // 2. Speaker (All 3 Forms) + Base Verb
+        const tdBase = document.createElement("td");
+        tdBase.className = "cell-base py-3 px-2 lg:px-3 relative";
+        tdBase.setAttribute("data-cell", "base");
+        tdBase.innerHTML = `
+          <div class="flex items-center gap-2 lg:gap-2.5">
+            <button
+              type="button"
+              class="speaker-btn w-9 h-9 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white flex items-center justify-center transition shrink-0 cursor-pointer"
+              title="استمع للتصاريف الثلاثة (المضارع، الماضي، التصريف الثالث)"
+              aria-label="Listen to all forms of ${verb.base}"
+            >
+              <span class="text-base leading-none">🔊</span>
+            </button>
+            <span class="font-en font-bold text-slate-900 text-base tracking-wide">${verb.base}</span>
+          </div>
+        `;
+        const speakerBtn = tdBase.querySelector(".speaker-btn");
+        speakerBtn.addEventListener("click", () => speakVerb(verb, speakerBtn));
+        tr.appendChild(tdBase);
+
+        // 3. Arabic Meaning
+        const tdAr = document.createElement("td");
+        tdAr.className = "cell-ar py-3 px-2 lg:px-3 text-right text-slate-700 font-semibold text-xs sm:text-sm";
+        tdAr.setAttribute("dir", "rtl");
+        tdAr.textContent = verb.ar;
+        tr.appendChild(tdAr);
+
+        // Helper to build Past / PP input cells with mini speaker button
+        function createInputCell(field, displayAnswer) {
+          const td = document.createElement("td");
+          td.className = `cell-${field} py-2.5 px-2 lg:px-3 align-middle relative`;
+          td.setAttribute("data-cell", field);
+
+          // Mobile-only field label for clear card layout
+          const mobileLabel = document.createElement("div");
+          mobileLabel.className = "md:hidden flex items-center justify-between text-[11px] font-bold text-slate-500 mb-1 px-0.5";
+          mobileLabel.innerHTML = field === "past"
+            ? `<span class="font-en">Past Simple</span><span dir="rtl">الماضي البسيط</span>`
+            : `<span class="font-en">Past Participle</span><span dir="rtl">التصريف الثالث</span>`;
+          td.appendChild(mobileLabel);
+
+          const rowFlex = document.createElement("div");
+          rowFlex.className = "flex items-center gap-1.5";
+
+          // Mini speaker button for THIS specific form only
+          const miniBtn = document.createElement("button");
+          miniBtn.type = "button";
+          miniBtn.title = field === "past" ? "استمع للماضي فقط" : "استمع للتصريف الثالث فقط";
+          miniBtn.className = "w-8 h-8 rounded-lg border border-slate-200 bg-white text-indigo-600 hover:bg-indigo-50 hover:border-indigo-300 flex items-center justify-center shrink-0 transition cursor-pointer";
+          miniBtn.innerHTML = `<span class="text-xs leading-none">🔊</span>`;
+          miniBtn.addEventListener("click", () => speakSingleForm(verb, field, miniBtn));
+
+          const wrapper = document.createElement("div");
+          wrapper.className = "relative flex-1";
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.value = ans[field] || "";
+          input.setAttribute("autocomplete", "off");
+          input.setAttribute("autocorrect", "off");
+          input.setAttribute("autocapitalize", "off");
+          input.setAttribute("spellcheck", "false");
+          input.setAttribute("data-verb-id", verb.id);
+          input.setAttribute("data-field", field);
+          input.placeholder = field === "past" ? "Past..." : "P.P...";
+          input.className = "verb-input font-en font-semibold w-full pl-3 pr-8 py-2 rounded-xl border text-sm outline-none focus:ring-2 focus:ring-indigo-200 transition";
+
+          const icon = document.createElement("span");
+          wrapper.appendChild(input);
+          wrapper.appendChild(icon);
+
+          rowFlex.appendChild(miniBtn);
+          rowFlex.appendChild(wrapper);
+          td.appendChild(rowFlex);
+
+          // Hint label (shown when eye button is toggled)
+          const hint = document.createElement("div");
+          hint.className = `hint-box mt-1 ml-9 text-xs font-en font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md inline-block ${isRevealed ? "" : "hidden"}`;
+          hint.textContent = displayAnswer;
+          td.appendChild(hint);
+
+          // Initial visual state
+          const initialStatus = evaluateInput(verb, field, input.value, field === "past" ? ans.pastBlurred : ans.ppBlurred);
+          applyInputVisuals(input, icon, initialStatus);
+
+          // Auto-speak all 3 forms when focusing an empty row for the first time (if toggle enabled)
+          input.addEventListener("focus", () => {
+            if (
+              state.autoSpeakOnFocus &&
+              !state.autoSpokenIds.has(verb.id) &&
+              !ans.past.trim() &&
+              !ans.pp.trim()
+            ) {
+              state.autoSpokenIds.add(verb.id);
+              speakVerb(verb, speakerBtn);
+            }
+          });
+
+          // Input event (real-time validation)
+          input.addEventListener("input", () => {
+            ans[field] = input.value;
+            if (field === "past") ans.pastBlurred = false;
+            else ans.ppBlurred = false;
+
+            const status = evaluateInput(verb, field, input.value, false);
+            applyInputVisuals(input, icon, status);
+            saveProgress();
+            updateStats();
+          });
+
+          // Blur event (mark incomplete as wrong)
+          input.addEventListener("blur", () => {
+            if (input.value.trim() !== "") {
+              if (field === "past") ans.pastBlurred = true;
+              else ans.ppBlurred = true;
+            }
+            const status = evaluateInput(verb, field, input.value, true);
+            applyInputVisuals(input, icon, status);
+            saveProgress();
+            updateStats();
+          });
+
+          // Enter key & Alt+S shortcut
+          input.addEventListener("keydown", (e) => {
+            if (e.altKey && (e.key.toLowerCase() === "s" || e.code === "KeyS")) {
+              e.preventDefault();
+              speakVerb(verb, speakerBtn);
+              return;
+            }
+            if (e.key === "Enter") {
+              e.preventDefault();
+              if (input.value.trim() !== "") {
+                if (field === "past") ans.pastBlurred = true;
+                else ans.ppBlurred = true;
+              }
+              const status = evaluateInput(verb, field, input.value, true);
+              applyInputVisuals(input, icon, status);
+              saveProgress();
+              updateStats();
+
+              // Move focus to next input field
+              const allInputs = Array.from(tableBodyEl.querySelectorAll(".verb-input"));
+              const currentIndex = allInputs.indexOf(input);
+              if (currentIndex >= 0 && currentIndex + 1 < allInputs.length) {
+                allInputs[currentIndex + 1].focus();
+              }
+            }
+          });
+
+          return { td, hint, input, icon };
+        }
+
+        // 4. Past Simple Input
+        const pastCell = createInputCell("past", verb.past);
+        tr.appendChild(pastCell.td);
+
+        // 5. Past Participle Input
+        const ppCell = createInputCell("pp", verb.pp);
+        tr.appendChild(ppCell.td);
+
+        // 6. Help Column (Eye Reveal + Row Reset)
+        const tdHelp = document.createElement("td");
+        tdHelp.className = "cell-help py-3 px-2 lg:px-3 text-center";
+        const helpFlex = document.createElement("div");
+        helpFlex.className = "flex items-center justify-center gap-1.5";
+
+        const eyeBtn = document.createElement("button");
+        eyeBtn.type = "button";
+        eyeBtn.title = "إظهار / إخفاء الحل";
+        eyeBtn.className = `w-8 h-8 rounded-lg border flex items-center justify-center transition cursor-pointer ${
+          isRevealed
+            ? "bg-indigo-600 text-white border-indigo-600"
+            : "bg-slate-50 text-slate-500 border-slate-200 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200"
+        }`;
+        eyeBtn.innerHTML = `<span class="text-sm leading-none">👁️</span>`;
+        eyeBtn.addEventListener("click", () => {
+          if (state.revealedIds.has(verb.id)) {
+            state.revealedIds.delete(verb.id);
+            pastCell.hint.classList.add("hidden");
+            ppCell.hint.classList.add("hidden");
+            eyeBtn.className = "w-8 h-8 rounded-lg border flex items-center justify-center transition cursor-pointer bg-slate-50 text-slate-500 border-slate-200 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200";
+          } else {
+            state.revealedIds.add(verb.id);
+            pastCell.hint.classList.remove("hidden");
+            ppCell.hint.classList.remove("hidden");
+            eyeBtn.className = "w-8 h-8 rounded-lg border flex items-center justify-center transition cursor-pointer bg-indigo-600 text-white border-indigo-600";
+          }
+        });
+
+        const clearRowBtn = document.createElement("button");
+        clearRowBtn.type = "button";
+        clearRowBtn.title = "مسح هذا الصف";
+        clearRowBtn.className = "w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 flex items-center justify-center transition cursor-pointer";
+        clearRowBtn.innerHTML = `<span class="text-xs leading-none">↺</span>`;
+        clearRowBtn.addEventListener("click", () => {
+          // Reset in place so the input handlers keep referencing the stored object
+          Object.assign(ans, { past: "", pp: "", pastBlurred: false, ppBlurred: false });
+          state.autoSpokenIds.delete(verb.id);
+          pastCell.input.value = "";
+          ppCell.input.value = "";
+          applyInputVisuals(pastCell.input, pastCell.icon, "empty");
+          applyInputVisuals(ppCell.input, ppCell.icon, "empty");
+          saveProgress();
+          updateStats();
+        });
+
+        helpFlex.appendChild(eyeBtn);
+        helpFlex.appendChild(clearRowBtn);
+        tdHelp.appendChild(helpFlex);
+        tr.appendChild(tdHelp);
+
+        fragment.appendChild(tr);
+      });
+
+      tableBodyEl.appendChild(fragment);
+      updateStats();
+    }
+
+    // =========================================================================
+    // 7. CONTROLS & EVENT LISTENERS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const toastEl = document.getElementById("toast");
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 2500);
+    }
+
+    // Search
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      renderTable();
+    });
+
+    // Play All / Stop Audio
+    document.getElementById("playAllBtn").addEventListener("click", playAllVisibleVerbs);
+    document.getElementById("stopAudioBtn").addEventListener("click", () => {
+      stopSpeech();
+      showToast("تم إيقاف الصوت");
+    });
+
+    // Accent Selector (UK / US)
+    const accentUkBtn = document.getElementById("accentUkBtn");
+    const accentUsBtn = document.getElementById("accentUsBtn");
+
+    function updateAccentButtons() {
+      if (state.accent === "en-GB") {
+        accentUkBtn.className = "flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm text-center";
+        accentUsBtn.className = "flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 text-center";
+      } else {
+        accentUsBtn.className = "flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm text-center";
+        accentUkBtn.className = "flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 text-center";
+      }
+    }
+
+    accentUkBtn.addEventListener("click", () => {
+      state.accent = "en-GB";
+      updateAccentButtons();
+      showToast("تم اختيار اللكنة البريطانية (UK)");
+    });
+
+    accentUsBtn.addEventListener("click", () => {
+      state.accent = "en-US";
+      updateAccentButtons();
+      showToast("تم اختيار اللكنة الأمريكية (US)");
+    });
+
+    // Speed Selector (0.65x / 0.85x / 1.0x)
+    const speedBtns = document.querySelectorAll(".speed-btn");
+    speedBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.speechRate = Number(btn.getAttribute("data-speed"));
+        speedBtns.forEach(b => {
+          const active = Number(b.getAttribute("data-speed")) === state.speechRate;
+          b.className = active
+            ? "speed-btn flex-1 sm:flex-none px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm text-center"
+            : "speed-btn flex-1 sm:flex-none px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 text-center";
+        });
+        showToast(`تم ضبط سرعة النطق على ${state.speechRate}x`);
+      });
+    });
+
+    // Auto-speak on focus toggle
+    document.getElementById("autoSpeakToggle").addEventListener("change", (e) => {
+      state.autoSpeakOnFocus = e.target.checked;
+      showToast(state.autoSpeakOnFocus ? "تم تفعيل النطق التلقائي عند النقر" : "تم إيقاف النطق التلقائي");
+    });
+
+    // Reveal / Hide All Answers Toggle
+    const revealAllBtn = document.getElementById("revealAllBtn");
+    const revealAllBtnText = document.getElementById("revealAllBtnText");
+    revealAllBtn.addEventListener("click", () => {
+      state.allRevealed = !state.allRevealed;
+      const visible = getVisibleVerbs();
+      if (state.allRevealed) {
+        visible.forEach(v => state.revealedIds.add(v.id));
+        revealAllBtnText.textContent = "إخفاء الحلول";
+      } else {
+        visible.forEach(v => state.revealedIds.delete(v.id));
+        revealAllBtnText.textContent = "إظهار كل الحلول";
+      }
+      renderTable();
+    });
+
+    // Shuffle Toggle
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const shuffleBtnText = document.getElementById("shuffleBtnText");
+
+    shuffleBtn.addEventListener("click", () => {
+      state.isShuffled = !state.isShuffled;
+      if (state.isShuffled) {
+        generateShuffleOrder();
+        shuffleBtnText.textContent = "ترتيب افتراضي";
+        shuffleBtn.classList.add("bg-indigo-50", "border-indigo-300", "text-indigo-700");
+        showToast("تم خلط الأفعال عشوائياً");
+      } else {
+        shuffleBtnText.textContent = "خلط عشوائي";
+        shuffleBtn.classList.remove("bg-indigo-50", "border-indigo-300", "text-indigo-700");
+        showToast("تمت استعادة الترتيب الافتراضي");
+      }
+      renderTable();
+    });
+
+    // Errors Only Toggle
+    const errorsOnlyBtn = document.getElementById("errorsOnlyBtn");
+    errorsOnlyBtn.addEventListener("click", () => {
+      state.errorsOnly = !state.errorsOnly;
+      if (state.errorsOnly) {
+        errorsOnlyBtn.classList.remove("bg-white", "border-slate-200", "text-slate-700");
+        errorsOnlyBtn.classList.add("bg-rose-600", "border-rose-600", "text-white");
+      } else {
+        errorsOnlyBtn.classList.add("bg-white", "border-slate-200", "text-slate-700");
+        errorsOnlyBtn.classList.remove("bg-rose-600", "border-rose-600", "text-white");
+      }
+      renderTable();
+    });
+
+    // Reset Modal Logic
+    const resetModal = document.getElementById("resetModal");
+    const resetBtn = document.getElementById("resetBtn");
+    const cancelResetBtn = document.getElementById("cancelResetBtn");
+    const resetCurrentBtn = document.getElementById("resetCurrentBtn");
+    const resetAllBtn = document.getElementById("resetAllBtn");
+
+    function openResetModal() {
+      resetModal.classList.remove("hidden");
+      resetModal.classList.add("flex");
+    }
+
+    function closeResetModal() {
+      resetModal.classList.add("hidden");
+      resetModal.classList.remove("flex");
+    }
+
+    resetBtn.addEventListener("click", openResetModal);
+    cancelResetBtn.addEventListener("click", closeResetModal);
+    resetModal.addEventListener("click", (e) => {
+      if (e.target === resetModal) closeResetModal();
+    });
+
+    resetCurrentBtn.addEventListener("click", () => {
+      const visible = getVisibleVerbs();
+      visible.forEach(v => {
+        delete state.answers[v.id];
+        state.revealedIds.delete(v.id);
+        state.autoSpokenIds.delete(v.id);
+      });
+      saveProgress();
+      closeResetModal();
+      renderTable();
+      showToast("تم مسح إجابات المجموعة الحالية");
+    });
+
+    resetAllBtn.addEventListener("click", () => {
+      state.answers = {};
+      state.revealedIds.clear();
+      state.autoSpokenIds.clear();
+      saveProgress();
+      closeResetModal();
+      renderTable();
+      showToast("تم مسح جميع الإجابات");
+    });
+
+    // =========================================================================
+    // 8. INITIALIZE APP
+    // =========================================================================
+    loadProgress();
+    renderGroupTabs();
+    renderTable();
+  </script>
+</body>
+</html>

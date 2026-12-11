@@ -628,6 +628,7 @@
     let speechSessionId = 0;
     let speechTimer = null;
     let speechFallbackTimer = null;
+    let activeAudio = null;
     let activeSpeakerBtn = null;
     let activeHighlightEl = null;
     let availableVoices = [];
@@ -651,9 +652,6 @@
     if ("speechSynthesis" in window) {
       loadVoices();
       window.speechSynthesis.onvoiceschanged = loadVoices;
-    } else {
-      const warnEl = document.getElementById("speechWarningBanner");
-      if (warnEl) warnEl.classList.remove("hidden");
     }
 
     function clearCellHighlight() {
@@ -703,6 +701,12 @@
         clearTimeout(speechFallbackTimer);
         speechFallbackTimer = null;
       }
+      if (activeAudio) {
+        activeAudio.onended = null;
+        activeAudio.onerror = null;
+        try { activeAudio.pause(); } catch (e) {}
+        activeAudio = null;
+      }
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -714,9 +718,13 @@
       updatePlayAllUI(false);
     }
 
-    /** Speak a single utterance with a safety fallback timeout */
+    /** Speak a single utterance via speechSynthesis with a safety fallback timeout */
     function speakSingleText(text, currentSession, onDone) {
       if (currentSession !== speechSessionId) return;
+      if (!("speechSynthesis" in window)) {
+        onDone();
+        return;
+      }
       try {
         const voice = getPreferredVoice();
         const utter = new SpeechSynthesisUtterance(text);
@@ -748,12 +756,47 @@
       }
     }
 
+    /** Play MP3 from audio/<field>/<verb.base>.mp3, falling back to speechSynthesis on error */
+    function playVerbAudioOrFallback(verb, field, fallbackText, currentSession, onDone) {
+      if (currentSession !== speechSessionId) return;
+      const audioSrc = `audio/${field}/${verb.base.trim()}.mp3`;
+      try {
+        const audio = new Audio(audioSrc);
+        audio.playbackRate = state.speechRate;
+        activeAudio = audio;
+
+        let settled = false;
+        const cleanupAudio = () => {
+          audio.onended = null;
+          audio.onerror = null;
+          if (activeAudio === audio) activeAudio = null;
+        };
+        const fallbackToSpeech = () => {
+          if (settled || currentSession !== speechSessionId) return;
+          settled = true;
+          cleanupAudio();
+          speakSingleText(fallbackText, currentSession, onDone);
+        };
+
+        audio.onended = () => {
+          if (settled || currentSession !== speechSessionId) return;
+          settled = true;
+          cleanupAudio();
+          onDone();
+        };
+        audio.onerror = fallbackToSpeech;
+
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(fallbackToSpeech);
+        }
+      } catch (e) {
+        speakSingleText(fallbackText, currentSession, onDone);
+      }
+    }
+
     /** Speak ONLY one form (Past or P.P.) without revealing the answer */
     function speakSingleForm(verb, field, btnEl) {
-      if (!("speechSynthesis" in window)) {
-        showToast("عذراً، متصفحك لا يدعم النطق الصوتي.");
-        return;
-      }
       stopSpeech();
       const currentSession = speechSessionId;
       activeSpeakerBtn = btnEl;
@@ -766,7 +809,7 @@
 
       setCellHighlight(cell, badgeLabel);
 
-      speakSingleText(text, currentSession, () => {
+      playVerbAudioOrFallback(verb, field, text, currentSession, () => {
         if (currentSession !== speechSessionId) return;
         if (activeSpeakerBtn === btnEl) {
           btnEl.classList.remove("speaking-active");
@@ -778,11 +821,6 @@
 
     /** Speak ALL THREE forms sequentially (Base -> Past -> P.P.) with cell highlights */
     function speakVerb(verb, btnEl, onCompleteCallback = null) {
-      if (!("speechSynthesis" in window)) {
-        showToast("عذراً، متصفحك لا يدعم النطق الصوتي.");
-        return;
-      }
-
       if (!onCompleteCallback) {
         stopSpeech();
       }
@@ -795,9 +833,9 @@
 
       const row = document.querySelector(`tr[data-row-id="${verb.id}"]`);
       const steps = [
-        { text: verb.ttsBase || verb.base, cell: row ? row.querySelector('td[data-cell="base"]') : null, badge: "🔊 المضارع" },
-        { text: verb.ttsPast || verb.past, cell: row ? row.querySelector('td[data-cell="past"]') : null, badge: "🔊 الماضي" },
-        { text: verb.ttsPp || verb.pp, cell: row ? row.querySelector('td[data-cell="pp"]') : null, badge: "🔊 التصريف الثالث" }
+        { field: "base", text: verb.ttsBase || verb.base, cell: row ? row.querySelector('td[data-cell="base"]') : null, badge: "🔊 المضارع" },
+        { field: "past", text: verb.ttsPast || verb.past, cell: row ? row.querySelector('td[data-cell="past"]') : null, badge: "🔊 الماضي" },
+        { field: "pp", text: verb.ttsPp || verb.pp, cell: row ? row.querySelector('td[data-cell="pp"]') : null, badge: "🔊 التصريف الثالث" }
       ];
 
       let index = 0;
@@ -817,7 +855,7 @@
         const step = steps[index];
         setCellHighlight(step.cell, step.badge);
 
-        speakSingleText(step.text, currentSession, () => {
+        playVerbAudioOrFallback(verb, step.field, step.text, currentSession, () => {
           if (currentSession !== speechSessionId) return;
           index++;
           if (index < steps.length) {
@@ -833,10 +871,6 @@
 
     /** Play all visible verbs in the current group sequentially */
     function playAllVisibleVerbs() {
-      if (!("speechSynthesis" in window)) {
-        showToast("عذراً، متصفحك لا يدعم النطق الصوتي.");
-        return;
-      }
       const visible = getVisibleVerbs();
       if (!visible.length) return;
 
